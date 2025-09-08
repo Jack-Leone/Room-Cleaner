@@ -8,7 +8,10 @@ public class Driver implements Directions {
 // declared here so it is visible in all the methods!! 
 // It will be assigned a value in the getInfo method
 	private static Robot r; 
-
+	private static int roomArea = 0;
+	private static int numberOfPiles = 0;
+	private static int totalBeepers = 0;
+	private static int largestPile = 0;
 
 	// You will add very many variables!!
 
@@ -31,65 +34,68 @@ public class Driver implements Directions {
 	 */
 
     String wrldName = "basicRoom.wld";
-
 		World.readWorld(wrldName);
     World.setVisible(true);
 	World.setDelay(5);
-		Robot r = new Robot (11, 13, West, 0);
-while (true) {
-// 1) Clean this row
-while (r.nextToABeeper()) r.pickBeeper();
-while (r.frontIsClear()) {
-r.move();
-while (r.nextToABeeper()) 
+		Robot r = new Robot(11, 13, West, 0);
+
+// snake pattern: go row by row
+boolean going = true;
+while (going) {
+// --- clean current square ---
+roomArea++;
+int pileSize = 0;
+while (r.nextToABeeper()) {
 r.pickBeeper();
+pileSize++;
+totalBeepers++;
 }
+if (pileSize > 0) numberOfPiles++;
+if (pileSize > largestPile) largestPile = pileSize;
 
-// try to move down
-if (r.facingWest()) {
-r.turnLeft(); // SOUTH
-if (!r.frontIsClear()) break;// no more rows
-r.move();
-r.turnLeft(); // now EAST
+// --- move logic ---
+if (r.frontIsClear()) {
+r.move(); // keep moving in this row
 } else {
-// facing East
-r.turnLeft(); r.turnLeft(); r.turnLeft(); // SOUTH
-if (!r.frontIsClear()) break; // no more rows
+// end of row: try to move down
+if (r.facingEast()) {
+turnRight(r);
+if (r.frontIsClear()) {
 r.move();
-r.turnLeft(); r.turnLeft(); r.turnLeft(); // now WEST
+turnRight(r);
+} else {
+going = false; // can’t move further
+}
+} else if (r.facingWest()) {
+r.turnLeft();;
+if (r.frontIsClear()) {
+r.move();
+r.turnLeft();;
+} else {
+going = false; // can’t move further
 }
 }
 }
+}
 
-	/** This section will have all the logic that takes the Robot to every location 
-	 * and cleans up all piles of beepers.  Think about ways you can break this
-	 * large, complex task into smaller, easier to solve problems.
-	 */
+// final report
+double averagePileSize = (numberOfPiles > 0) ?
+(double) totalBeepers / numberOfPiles : 0;
+double percentDirty = (roomArea > 0) ?
+(100.0 * numberOfPiles / roomArea) : 0;
 
-		// the line below causes a null pointer exception
-		// what is that and why are we getting it?
-		
+System.out.println("Room Area: " + roomArea);
+System.out.println("Number of piles: " + numberOfPiles);
+System.out.println("Total beepers: " + totalBeepers);
+System.out.println("Largest pile: " + largestPile);
+System.out.println("Average pile size: " + averagePileSize);
+System.out.println("Percent dirty: " + percentDirty + "%");
+}
 
-
-  
-
-
-
-
-
-  	/** This method displays the results of cleaning the room.  All of the info
-	 * in the pdf that describes the problem need to be displayed.  You can present
-	 * this info in the console (boring) or you can present using JOptionPane (cool!)
-	 */
-
-
-
-
-
-
-
-
-
-
-  }
-
+// helper for turning right
+private static void turnRight(Robot r) {
+r.turnLeft();
+r.turnLeft();
+r.turnLeft();
+}
+}
